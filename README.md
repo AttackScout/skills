@@ -1,5 +1,9 @@
 # Web security and checkout skills for coding agents
 
+[![Domain grade by AttackScout](https://attackscout.com/api/v1/grade/attackscout.com.svg)](https://attackscout.com/d/attackscout.com?src=badge&utm_source=github-readme&utm_medium=readme&utm_campaign=skills)
+
+**See also:** [Pathly](https://pathlyhq.com/?utm_source=github-readme&utm_medium=readme&utm_campaign=skills), checkout and user-journey monitoring for online shops.
+
 Four [Agent Skills](https://agentskills.io) (`SKILL.md` format) for any coding agent that reads the open Agent Skills standard. Each skill works on its own with standard tools (`curl`, `dig`, `openssl`); none needs an account or an API key.
 
 | Skill | What it does |
