@@ -5,7 +5,7 @@ license: MIT
 compatibility: Needs curl and internet access. The graded second opinion uses the public MDN HTTP Observatory API.
 metadata:
   author: AttackScout
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Security headers with curl
@@ -19,10 +19,12 @@ The securityheaders.com API is discontinued: its API page says the service no lo
 ## 1. Fetch the headers
 
 ```bash
-curl -sSIL https://example.com
-curl -sSIL https://example.com | grep -iE '^HTTP/|strict-transport|content-security|x-content-type|x-frame|referrer-policy|permissions-policy|cross-origin|set-cookie|^server:|x-powered-by'
+curl -sSIL https://example.com | sed -E 's/^([Ss][Ee][Tt]-[Cc][Oo][Oo][Kk][Ii][Ee]: *[^=;]+)=[^;]*/\1=(hidden)/' \
+  | grep -iE '^HTTP/|strict-transport|content-security|x-content-type|x-frame|referrer-policy|permissions-policy|cross-origin|set-cookie|^server:|x-powered-by'
 curl -sI http://example.com | grep -iE '^HTTP/|^location'   # must redirect to https://
 ```
+
+The `sed` hides cookie values: a session cookie is a secret, only its name and flags matter here. Keep it when you change the command.
 
 Some servers answer `HEAD` differently from `GET`. If a header seems missing, confirm with `curl -sS -D - -o /dev/null https://example.com`.
 
@@ -88,4 +90,4 @@ The [Observatory FAQ](https://developer.mozilla.org/en-US/observatory/docs/faq) 
 
 ## Report
 
-For each header: present or missing, the exact value seen, the severity and the line to add. Quote the raw `curl` output. Say which URL was checked and whether a CDN sits in front.
+For each header: present or missing, the exact value seen, the severity and the line to add. Quote the `curl` output, never a cookie value. Say which URL was checked and whether a CDN sits in front.

@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-31
+
+### Changed
+
+- `attackscout-domain-audit`: sensitive files (`/.git/HEAD`, `/.git/config`, `/.env`) are looked for only when the user states that the site is theirs, or that its owner authorised them in writing. Otherwise the step is skipped and the report says why.
+
+### Removed
+
+- `attackscout-domain-audit`: requests to `/wp-config.php.bak`, `/backup.zip`, `/.DS_Store`, `/phpinfo.php` and `/server-status`. The inside scan is the right way to find such files on your own server.
+
+### Fixed
+
+- `attackscout-domain-audit` 1.0.0 ran these requests on any domain, displayed the first 100 bytes of `/.env` and `/.git/HEAD`, and downloaded backups in full to measure them. If you ran it on a site that exposed its `.env`, a secret may be in your agent's conversation: rotate it and delete the conversation. The new command prints only present, absent or could not be checked.
+- `attackscout-security-headers`: cookie values are hidden in the output.
+
 ## [1.0.0] - 2026-12-09
 
 ### Added
@@ -16,5 +31,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `attackscout-security-headers`: security headers check with `curl -I`, fixes for nginx, Apache and common hosts, and MDN HTTP Observatory as a graded second opinion, replacing the discontinued securityheaders.com API.
 - `pathly-checkout-check`: safe checkout check (reachability, payment provider status, TLS, CSP, cache, manual walkthrough that stops before paying).
 
-[Unreleased]: https://github.com/AttackScout/skills/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/AttackScout/skills/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/AttackScout/skills/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/AttackScout/skills/releases/tag/v1.0.0
