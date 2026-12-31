@@ -62,35 +62,62 @@ Flag missing HSTS, CSP, `X-Content-Type-Options: nosniff`, clickjacking protecti
 
 **No clear yes: skip this whole step, send none of these requests**, and write in the report: "Sensitive files: not checked. The site was not declared as the user's. Looking for private files without the owner's agreement can be an offence (in France, article 323-1 of the Penal Code; other countries have similar laws)."
 
-**Clear yes:** look for three files, one request per second. The function prints `present`, `absent` or `could not be checked`, never a byte of the content.
+**Clear yes:** look for three files, one request per second, under a name the site's logs can recognise. Read `robots.txt` first:
 
 ```bash
-SITE=https://example.com   # the user's own site
+SITE=https://example.com   # the user's own site, on the host that serves the pages (often www.)
+UA='attackscout-domain-audit/1.0.1 (+https://github.com/AttackScout/skills)'
+curl -s -m 15 -A "$UA" -w '\nHTTP %{http_code}\n' "$SITE/robots.txt" | grep -iE '^ *(user-agent|allow|disallow) *:|^HTTP '
+```
+
+- A `Disallow` rule for `*` or for `attackscout-domain-audit` covers one of the three paths: do not request that path, report it as `not checked (robots.txt)`.
+- `HTTP 000`, `429`, `5xx` or a redirect: request none of the three, report them as `could not be checked`.
+- `200` without such a rule, `404` or another `4xx`: go on.
+
+The function prints `present`, `absent` or `could not be checked`, never a byte of the content.
+
+```bash
+sleep 1; home=$(curl -s -m 15 -o /dev/null -A "$UA" -w '%{http_code}' "$SITE/"); sleep 1
 look() {   # path, signature of the leak
-  curl -s -i -m 15 -r 0-511 "$SITE$1" | head -c 16384 | tr -d '\000\r' | LC_ALL=C awk -v p="$1" -v sig="$2" '
-    NR == 1 { code = $2 + 0; next }
+  curl -s -i --suppress-connect-headers -m 15 -A "$UA" -r 0-4095 "$SITE$1" | head -c 20480 | tr -d '\000\r' | LC_ALL=C awk -v p="$1" -v sig="$2" -v home="$home" '
+    BEGIN { status = 1 }
+    status { code = $2 + 0; status = 0; next }
     !body && tolower($0) ~ /^cf-mitigated:/ { code = 0 }
-    !body { if ($0 == "") body = 1; next }
-    read < 512 { read += length($0) + 1; if ($0 ~ sig) hit = 1; if (tolower($0) ~ /<html|<!doctype|<body/) page = 1 }
+    !body { if ($0 == "") { if (code >= 100 && code < 200) status = 1; else body = 1 }; next }
+    read < 4096 {
+      read += length($0) + 1
+      if (!seen && $0 !~ /^[ \t]*$/) { seen = 1; page = (tolower($0) ~ /^[ \t]*<(!doctype html|html|head|body|!--)/) }
+      if ($0 ~ sig || (p == "/.git/HEAD" && length($0) == 40 && $0 !~ /[^0-9a-f]/)) hit = 1
+    }
     END {
-      ok = (code == 200 || code == 206)
-      if (code == 0 || code == 429 || code >= 500 || (ok && !body)) r = "could not be checked"
-      else if (ok && hit && !page) r = "present"
-      else r = "absent"
+      r = "could not be checked"
+      if (code == 200 || code == 206) { if (page) r = "absent"; else if (hit) r = "present" }
+      else if (code == 404 || code == 410) r = "absent"
+      else if (code == 403 && home ~ /^2/) r = "absent"
       print p ": " r
     }'
 }
+# leave out the lines robots.txt disallows
 look /.git/HEAD '^ref: refs/'; sleep 1
 look /.git/config '^[ \t]*[[]core[]]'; sleep 1
 look /.env '^[A-Z][A-Z0-9_]+='
 ```
+
+`absent` means a 404 or 410, an HTML page, or a 403 while the home page answers normally. Everything else (no answer, server error, 429, bot challenge, redirect, unrecognised content) is `could not be checked`. If all three say so because of a redirect, set `SITE` to the host that serves the pages and start again.
 
 Rules for this step:
 - never open these files another way (browser, `curl` without the function, `git-dumper`) and never print, copy or save what they contain, not even a few characters;
 - never request copies of a configuration file, backups or database dumps (`wp-config.php.bak`, `backup.zip`, `.sql`): their first bytes can already be a password or personal data. On the user's own server, the inside scan of step 6 lists them without downloading anything;
 - `could not be checked` is not a pass: say so.
 
-A file that is `present` is critical: remove it from the web root, block dotfiles in the web server, and rotate every secret it contained. In the report, give the address and "present", nothing else.
+A file that is `present` is critical. In this order:
+
+1. remove it from the web root, or block dotfiles in the web server, and check that the answer is now `absent`: a secret changed while the file is still public leaks again;
+2. change every secret it contained, and for `.git` every secret in the history;
+3. purge the cache of the CDN and of the server, which may still serve the old copy;
+4. read the access logs for that path, to know whether someone downloaded it.
+
+In the report, give the address and "present", nothing else.
 
 ## 5. Contact for researchers
 

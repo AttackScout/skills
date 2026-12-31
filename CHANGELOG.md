@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- `attackscout-domain-audit`: sensitive files (`/.git/HEAD`, `/.git/config`, `/.env`) are looked for only when the user states that the site is theirs, or that its owner authorised them in writing. Otherwise the step is skipped and the report says why.
+- `attackscout-domain-audit`: sensitive files (`/.git/HEAD`, `/.git/config`, `/.env`) are looked for only when the user states that the site is theirs, or that its owner authorised them in writing. Otherwise the step is skipped and the report says why. `robots.txt` is read first and respected, and the requests carry a name and an address.
 
 ### Removed
 
@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- `attackscout-domain-audit` 1.0.0 ran these requests on any domain, displayed the first 100 bytes of `/.env` and `/.git/HEAD`, and downloaded backups in full to measure them. If you ran it on a site that exposed its `.env`, a secret may be in your agent's conversation: rotate it and delete the conversation. The new command prints only present, absent or could not be checked.
+- `attackscout-domain-audit` 1.0.0 ran these requests on any domain, displayed the first 100 bytes of `/.env` and `/.git/HEAD`, and downloaded backups in full to measure them. If you ran it on a site that exposed its `.env`, a secret may be in your agent's conversation: first remove or block the file on the site, then change every secret it contained and delete the conversation. The new command prints only present, absent or could not be checked, and says absent only with a proof (404, 410, an HTML page, or a 403 while the home page answers normally).
 - `attackscout-security-headers`: cookie values are hidden in the output.
 
 ## [1.0.0] - 2026-12-09

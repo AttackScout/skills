@@ -24,9 +24,13 @@ curl -sSIL https://example.com | sed -E 's/^([Ss][Ee][Tt]-[Cc][Oo][Oo][Kk][Ii][E
 curl -sI http://example.com | grep -iE '^HTTP/|^location'   # must redirect to https://
 ```
 
-The `sed` hides cookie values: a session cookie is a secret, only its name and flags matter here. Keep it when you change the command.
+The `sed` hides cookie values: a session cookie is a secret, only its name and flags matter here. Keep it in every command that prints headers.
 
-Some servers answer `HEAD` differently from `GET`. If a header seems missing, confirm with `curl -sS -D - -o /dev/null https://example.com`.
+Some servers answer `HEAD` differently from `GET`. If a header seems missing, confirm with a `GET`, with the same mask:
+
+```bash
+curl -sS -D - -o /dev/null https://example.com | sed -E 's/^([Ss][Ee][Tt]-[Cc][Oo][Oo][Kk][Ii][Ee]: *[^=;]+)=[^;]*/\1=(hidden)/'
+```
 
 ## 2. Grade each header
 
