@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `attackscout-domain-audit` 1.0.0 ran these requests on any domain, displayed the first 100 bytes of `/.env` and `/.git/HEAD`, and downloaded backups in full to measure them. If you ran it on a site that exposed its `.env`, a secret may be in your agent's conversation: first remove or block the file on the site, then change every secret it contained and delete the conversation. The new command prints only present, absent or could not be checked, and says absent only with a proof (404, 410, an HTML page, or a 403 while the home page answers normally).
 - `attackscout-security-headers`: cookie values are hidden in the output.
+- `attackscout-dmarc`: the rollout no longer uses `pct=`, removed by RFC 9989 (May 2026, appendix A.6). Each stage lasts at least a month, as the RFC advises before `p=reject`, and the `t=y` test tag is explained with its limit. SPF stays at `~all` on a domain that sends mail: `-all` can get a message rejected before DKIM and DMARC are read (section 7.1).
 
 ## [1.0.0] - 2026-12-09
 
