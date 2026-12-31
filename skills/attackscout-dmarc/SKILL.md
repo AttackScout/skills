@@ -66,7 +66,7 @@ done
 | No `_dmarc` record | High | Publish `v=DMARC1; p=none; rua=mailto:...` (step 5) |
 | `p=none` for months | Medium | Monitoring only, spoofing still works: move to quarantine |
 | No `rua=` | Medium | Without aggregate reports you cannot move safely to enforcement |
-| `pct` other than 100 | Low | Remove it (`pct=100` is harmless): [RFC 9989](https://www.rfc-editor.org/rfc/rfc9989.html) (May 2026, replaces RFC 7489) removed this tag, because values other than 0 and 100 were not applied accurately (appendix A.6). Receivers that follow it ignore the tag and apply the policy to every message |
+| `pct` other than 100 | Low | Read the reports first. No legitimate source fails: remove it (`pct=100` is harmless). Some still fail: go back one level (`reject` to `quarantine`, `quarantine` to `none`) without `pct`, fix them, then move up. Receivers that still follow RFC 7489 would go from this share to every failing message at once; those that follow [RFC 9989](https://www.rfc-editor.org/rfc/rfc9989.html) already ignore the tag (May 2026, appendix A.6) |
 | `t=y` | Info | Test mode: the policy is applied one level lower (`reject` as `quarantine`, `quarantine` as `none`). Remove it when the test is over |
 | `rua` to another domain | Info | That domain must publish `example.com._report._dmarc.<their-domain>` TXT `v=DMARC1` |
 | Several `_dmarc` records | High | Keep one |
@@ -77,7 +77,7 @@ done
 2. **Read the reports.** Every legitimate source must pass SPF or DKIM **aligned** with `example.com`. Fix each failing source at the sender (custom domain DKIM, return-path).
 3. **Quarantine**, once no legitimate source fails any more. `v=DMARC1; p=quarantine; rua=...`. Keep it for as long as step 1, and compare the reports.
 4. **Reject.** `v=DMARC1; p=reject; rua=...`. Add `sp=reject` if subdomains send no mail. DKIM must be valid at every sender: SPF alone is not enough. If people write to mailing lists from this domain, stay at `quarantine`: `p=reject` breaks some of these messages (RFC 9989, section 7.4).
-5. Keep SPF at `~all` on a domain that sends mail: with `-all`, some receivers reject a message before they look at DKIM and DMARC, and it never appears in the reports (RFC 9989, section 7.1). `-all` is right for a domain that sends no mail.
+5. Keep SPF at `~all` on a domain that sends mail: with `-all`, some receivers reject a message that fails SPF (a forwarded one, for example) before they look at DKIM and DMARC, and it never appears in the reports (RFC 9989, section 7.1). `-all` is right for a domain that sends no mail.
 
 Do not use `pct=` to go slowly: RFC 9989 removed it. Its `t=y` tag asks for a test, but a receiver that still follows RFC 7489 ignores `t` and applies the full policy: with `p=quarantine; t=y`, some messages can already go to spam. Publish it only when the reports are clean.
 
