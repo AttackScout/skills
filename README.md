@@ -4,7 +4,7 @@ Four [Agent Skills](https://agentskills.io) (`SKILL.md` format) for any coding a
 
 | Skill | What it does |
 |---|---|
-| [`attackscout-domain-audit`](skills/attackscout-domain-audit/SKILL.md) | What a stranger sees of a domain: DNS, SPF and DMARC, TLS certificate, HTTPS redirect, security headers, exposed `.git` or `.env`, `security.txt`. Optional inside scan with the open source [attackscout-agent](https://github.com/AttackScout/attackscout-agent) CLI. |
+| [`attackscout-domain-audit`](skills/attackscout-domain-audit/SKILL.md) | What a stranger sees of a domain: DNS, SPF and DMARC, TLS certificate, HTTPS redirect, security headers, `security.txt`. On your own site only: is `.git` or `.env` exposed, without ever showing the content. Optional inside scan with the open source [attackscout-agent](https://github.com/AttackScout/attackscout-agent) CLI. |
 | [`attackscout-dmarc`](skills/attackscout-dmarc/SKILL.md) | Check SPF, DKIM and DMARC with `dig`, then move from `p=none` to `p=reject` without losing legitimate mail. |
 | [`attackscout-security-headers`](skills/attackscout-security-headers/SKILL.md) | Check security headers with `curl -I` and fix them in nginx, Apache, Caddy, Cloudflare or Next.js. Replaces the discontinued securityheaders.com API; MDN HTTP Observatory gives a graded second opinion. |
 | [`pathly-checkout-check`](skills/pathly-checkout-check/SKILL.md) | Check that a shop's checkout works (pages, payment provider, TLS, CSP, cache, walkthrough) without ever paying. |
@@ -31,7 +31,12 @@ Ask your agent in plain words, for example:
 
 ## Safety
 
-Every command is read-only and uses public, unauthenticated requests: no port scan, no brute force, no payload, no payment. Only check domains and shops you own or are allowed to test.
+Every command is read-only and uses public, unauthenticated requests: no port scan, no brute force, no payload, no payment.
+
+- **Sensitive files (`.git`, `.env`) are looked for only on your own site**, after you say it is yours or that its owner authorised you in writing. Otherwise the skill does not look, and says why: doing it without the owner's agreement can be an offence (in France, article 323-1 of the Penal Code). It only answers present, absent or could not be checked.
+- **Backups and copies of configuration files are never requested.**
+- **The value of a secret is never shown**, not even in part.
+- The checkout skill is for shops you own or run.
 
 ## Who maintains this
 
